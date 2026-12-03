@@ -9,6 +9,7 @@ import Login from './pages/Login'
 import SelectorFecha from './components/SelectorFecha'
 import TablaTurnos from './components/TablaTurnos'
 import VistaImagen from './components/VistaImagen'
+import VistaGrillaATC from './components/VistaGrillaATC'
 import VistaFijos from './components/VistaFijos'
 import VistaHorarios from './components/VistaHorarios'
 import { useHorarios } from './lib/horarios'
@@ -20,7 +21,7 @@ import VistaEstadisticas from './components/VistaEstadisticas'
 import { DialogoCambiosATC } from './components/DialogosTurno'
 import { useSincronizacionATC } from './lib/useATC'
 
-type Pestana = 'turnos' | 'fijos' | 'imagen' | 'estadisticas' | 'horarios'
+type Pestana = 'turnos' | 'fijos' | 'imagen' | 'estadisticas' | 'horarios' | 'grilla'
 // Siempre arranca en el primer complejo, pestaña Turnos, día de hoy
 const VISTA_INICIAL: { complejo: ComplejoId; pestana: Pestana } = { complejo: COMPLEJOS[0].id, pestana: 'turnos' }
 
@@ -87,7 +88,7 @@ function Principal({ sesion, alSalir, alVencer }: { sesion: Sesion; alSalir: () 
   // Si el complejo toma reservas por ATC, la tabla se mantiene igual a ATC sola
   const atc = useSincronizacionATC(complejo, fecha, sesion.token, alVencer, recargar)
   // Pestañas: sin reservas manuales no hay turnos fijos (el código queda, solo no se muestra)
-  const pestanas: Pestana[] = manual ? ['fijos', 'turnos', 'imagen', 'estadisticas', 'horarios'] : ['turnos', 'imagen', 'estadisticas', 'horarios']
+  const pestanas: Pestana[] = manual ? ['fijos', 'turnos', 'imagen', 'estadisticas', 'horarios'] : ['turnos', 'grilla', 'imagen', 'estadisticas', 'horarios']
   const sinFecha = vista.pestana === 'fijos' || vista.pestana === 'estadisticas' || vista.pestana === 'horarios'
 
   // Al abrir la app se reservan los fijos que entraron en la ventana de días (idempotente)
@@ -133,7 +134,7 @@ function Principal({ sesion, alSalir, alVencer }: { sesion: Sesion; alSalir: () 
               onClick={() => setVista((v) => ({ ...v, pestana: p }))}
               className={`rounded-lg py-2.5 font-tablero font-bold ${pestanas.length === 5 ? 'text-base' : 'text-lg'} ${
                 vista.pestana === p ? 'bg-escudo text-white' : 'text-tinta'}`}>
-              {p === 'turnos' ? 'Turnos' : p === 'fijos' ? 'Fijos' : p === 'imagen' ? 'Imagen' : p === 'horarios' ? 'Horarios' : 'Estadísticas'}
+              {p === 'turnos' ? 'Turnos' : p === 'grilla' ? 'Grilla' : p === 'fijos' ? 'Fijos' : p === 'imagen' ? 'Imagen' : p === 'horarios' ? 'Horarios' : 'Estadísticas'}
             </button>
           ))}
         </div>
@@ -156,6 +157,8 @@ function Principal({ sesion, alSalir, alVencer }: { sesion: Sesion; alSalir: () 
           <VistaEstadisticas complejo={complejo} />
         ) : vista.pestana === 'fijos' ? (
           <VistaFijos complejo={complejo} token={sesion.token} alVencerSesion={alVencer} />
+        ) : vista.pestana === 'grilla' ? (
+          <VistaGrillaATC fecha={fecha} token={sesion.token} alVencerSesion={alVencer} />
         ) : cargando ? (
           <p className="py-16 text-center text-tinta">Cargando turnos…</p>
         ) : vista.pestana === 'turnos' ? (
